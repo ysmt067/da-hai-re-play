@@ -1,0 +1,6 @@
+node_modules/
+dist/
+pnpm-lock.yaml
+packages/infrastructure/src/db/prisma/generated/
+packages/contracts/src/generated/
+infra/terraform/

@@ -1,0 +1,20 @@
+{
+  "name": "@da-hai-re-play/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "generate": "openapi-typescript openapi.yaml -o src/generated/api.ts",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "catalog:"
+  }
+}

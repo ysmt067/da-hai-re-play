@@ -1,0 +1,12 @@
+
+// Minimal schema for the initial skeleton. Real models land with the
+// event-store design. Generated client is NOT committed (see .gitignore);
+// CI and Docker builds run `pnpm db:generate` first.
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

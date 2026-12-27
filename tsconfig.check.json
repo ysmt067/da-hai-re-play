@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@da-hai-re-play/contracts": ["packages/contracts/src/index.ts"],
+      "@da-hai-re-play/domain": ["packages/domain/src/index.ts"],
+      "@da-hai-re-play/application": ["packages/application/src/index.ts"],
+      "@da-hai-re-play/infrastructure": ["packages/infrastructure/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/*/src/**/*.ts",
+    "apps/*/test/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/contracts/scripts/**/*.ts",
+    "vitest.config.ts",
+    "eslint.config.mjs"
+  ]
+}
