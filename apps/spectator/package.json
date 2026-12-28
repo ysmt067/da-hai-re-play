@@ -1,0 +1,21 @@
+{
+  "name": "@da-hai/spectator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --import tsx src/main.ts",
+    "start": "node dist/apps/spectator/src/main.js"
+  },
+  "dependencies": {
+    "@da-hai/application": "workspace:*",
+    "@da-hai/contracts": "workspace:*",
+    "@da-hai/domain": "workspace:*",
+    "@da-hai/infrastructure": "workspace:*",
+    "express": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "da-hai-re-play",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": "26.15.1",
+    "pnpm": "12.31.0"
+  },
+  "scripts": {
+    "dev:match-recorder": "pnpm --filter @da-hai/match-recorder dev",
+    "dev:spectator": "pnpm --filter @da-hai/spectator dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "contracts:generate": "pnpm --filter @da-hai/contracts generate",
+    "db:generate": "pnpm --filter @da-hai/infrastructure db:generate",
+    "build": "tsc -p tsconfig.json",
+    "check": "pnpm typecheck && pnpm lint && pnpm check:boundaries && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
+    "express": "catalog:",
+    "pg": "catalog:",
+    "pino": "catalog:",
+    "zod": "catalog:"
+  }
+}

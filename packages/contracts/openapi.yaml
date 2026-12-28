@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: da-hai-re-play API
+  version: 0.0.0
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      summary: 死活監視（プロセスのみ）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: 準備完了（DB込み）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: DBに到達できない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /matches/events:
+    post:
+      operationId: appendMatchEvent
+      summary: 対局イベントの入力（対局記録者のみ）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppendMatchEventRequest"
+      responses:
+        "202":
+          description: 受理
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppendMatchEventResponse"
+        "401":
+          description: 認証なし・資格情報が不正
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: 対局記録者ロールがない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /matches/current:
+    get:
+      operationId: getCurrentMatch
+      summary: 公開用の現在状態（視聴者向け）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentMatch"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    AppendMatchEventRequest:
+      type: object
+      required: [matchId, type, idempotencyKey]
+      properties:
+        matchId: { type: string, minLength: 1 }
+        type: { type: string, minLength: 1 }
+        idempotencyKey: { type: string, minLength: 1 }
+        payload:
+          type: object
+          additionalProperties: true
+    AppendMatchEventResponse:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+    CurrentMatch:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [not_started, in_progress, finished]

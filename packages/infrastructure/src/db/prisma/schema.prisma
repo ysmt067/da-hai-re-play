@@ -1,0 +1,10 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 実モデルはドメイン設計の回で追加する。初期骨組みでは接続確認だけを行う。
