@@ -8,7 +8,7 @@ import { loadConfig } from "./config.js";
 
 const config = loadConfig();
 const logger = createLogger("match-recorder");
-const database = createDatabase(config.databaseUrl);
+const database = createDatabase(config.databaseUrl, logger);
 const app = createApp({
   verifier: new FirebaseIdentityVerifier(),
   ping: { ping: () => database.ping() },

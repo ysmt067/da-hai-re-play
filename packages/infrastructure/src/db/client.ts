@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool, type PoolClient } from "pg";
+import type { Logger } from "../../../application/src/index.js";
 import { PrismaClient } from "../generated/prisma/client.js";
 
 /** ping が使う最小限のプール面。テストで差し替えられるよう構造型にする。 */
@@ -13,8 +14,9 @@ export interface Database {
   ping(timeoutMs?: number): Promise<void>;
 }
 
-export function createDatabase(databaseUrl: string): Database {
+export function createDatabase(databaseUrl: string, logger: Logger): Database {
   const pool = new Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 3000 });
+  attachPoolErrorLogger(pool, logger);
   const adapter = new PrismaPg(pool);
   return {
     prisma: new PrismaClient({ adapter }),
@@ -71,4 +73,15 @@ async function connectWithTimeout(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * 待機中接続が切れると Pool は error イベントを出す。リスナーがないと
+ * 未処理例外でプロセスが落ち、/healthz まで止まるため、生成直後に登録して
+ * ログに残すだけにする。DB 復旧後はプールが新しい接続を張る。
+ */
+export function attachPoolErrorLogger(pool: Pick<Pool, "on">, logger: Logger): void {
+  pool.on("error", (err) => {
+    logger.error({ err: String(err) }, "database pool error");
+  });
 }

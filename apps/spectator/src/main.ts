@@ -4,7 +4,7 @@ import { loadConfig } from "./config.js";
 
 const config = loadConfig();
 const logger = createLogger("spectator");
-const database = createDatabase(config.databaseUrl);
+const database = createDatabase(config.databaseUrl, logger);
 const app = createApp({
   ping: { ping: () => database.ping() },
   logger,

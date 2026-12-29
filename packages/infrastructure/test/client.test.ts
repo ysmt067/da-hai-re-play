@@ -1,5 +1,6 @@
+import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
-import { type PingPool, pingPool } from "../src/db/client.js";
+import { attachPoolErrorLogger, type PingPool, pingPool } from "../src/db/client.js";
 
 function fakePool(query: () => Promise<unknown>) {
   const release = vi.fn();
@@ -42,5 +43,20 @@ describe("pingPool", () => {
     await expect(pingPool(pool, 50)).rejects.toThrow("timed out");
     resolveConnect({ query: async () => ({}), release } as never);
     await vi.waitFor(() => expect(release).toHaveBeenCalledWith());
+  });
+});
+
+describe("attachPoolErrorLogger", () => {
+  it("待機中接続の切断（pool error）で落ちず、ログに残す", () => {
+    const pool = new EventEmitter();
+    const error = vi.fn();
+    const logger = { info: vi.fn(), warn: vi.fn(), error, child: vi.fn() };
+    attachPoolErrorLogger(pool as never, logger as never);
+    // リスナーがなければ EventEmitter は error で例外を投げる（プロセス異常終了に相当）。
+    expect(() => pool.emit("error", new Error("connection terminated"))).not.toThrow();
+    expect(error).toHaveBeenCalledWith(
+      { err: "Error: connection terminated" },
+      "database pool error",
+    );
   });
 });
