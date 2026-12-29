@@ -1,21 +1,73 @@
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool, type PoolClient } from "pg";
 import { PrismaClient } from "../generated/prisma/client.js";
 
-export function createPrismaClient(databaseUrl: string): PrismaClient {
-  const adapter = new PrismaPg({ connectionString: databaseUrl, connectionTimeoutMillis: 3000 });
-  return new PrismaClient({ adapter });
+/** ping が使う最小限のプール面。テストで差し替えられるよう構造型にする。 */
+export interface PingPool {
+  connect(): Promise<Pick<PoolClient, "query" | "release">>;
 }
 
-/** DB への到達確認。無応答の DB で /readyz が滞留しないようタイムアウトを付ける。 */
-export async function pingDatabase(client: PrismaClient, timeoutMs = 3000): Promise<void> {
+export interface Database {
+  prisma: PrismaClient;
+  /** DB への到達確認。無応答の DB で /readyz が滞留しないよう期限を付ける。 */
+  ping(timeoutMs?: number): Promise<void>;
+}
+
+export function createDatabase(databaseUrl: string): Database {
+  const pool = new Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 3000 });
+  const adapter = new PrismaPg(pool);
+  return {
+    prisma: new PrismaClient({ adapter }),
+    ping: (timeoutMs = 3000) => pingPool(pool, timeoutMs),
+  };
+}
+
+/**
+ * プールから接続を借りて SELECT 1 を実行する。
+ * タイムアウトは待機を打ち切るだけで実行中クエリは止まらないため、
+ * 失敗・期限切れ時は release(true) で接続ごと破棄し、サーバー側のクエリも終わらせる。
+ * これにより無応答 DB への /readyz 反復で未完了クエリがプールに残らない。
+ */
+export async function pingPool(pool: PingPool, timeoutMs = 3000): Promise<void> {
+  const client = await connectWithTimeout(pool, timeoutMs);
   let timer: NodeJS.Timeout | undefined;
   try {
     await Promise.race([
-      client.$queryRaw`SELECT 1`,
+      client.query("SELECT 1"),
       new Promise<never>((_resolve, reject) => {
         timer = setTimeout(() => reject(new Error("database ping timed out")), timeoutMs);
       }),
     ]);
+  } catch (err) {
+    client.release(true);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+  client.release();
+}
+
+/** プール枯渇時に connect の待機自体が滞留しないよう期限を付ける。 */
+async function connectWithTimeout(
+  pool: PingPool,
+  timeoutMs: number,
+): Promise<Pick<PoolClient, "query" | "release">> {
+  let timer: NodeJS.Timeout | undefined;
+  const connecting = pool.connect();
+  try {
+    return await Promise.race([
+      connecting,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("database ping timed out")), timeoutMs);
+      }),
+    ]);
+  } catch (err) {
+    // 期限切れ後に接続が取れたら、漏らさずプールへ返す。
+    connecting.then(
+      (client) => client.release(),
+      () => {},
+    );
+    throw err;
   } finally {
     clearTimeout(timer);
   }

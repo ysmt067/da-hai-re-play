@@ -9,7 +9,7 @@
   "scripts": {
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "node --env-file-if-exists=../../.env -e \"if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set. Copy .env.example to .env at the repository root, or export DATABASE_URL.'); process.exit(1); }\" && prisma migrate dev"
   },
   "dependencies": {
     "@da-hai/application": "workspace:*",

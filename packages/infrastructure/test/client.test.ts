@@ -1,15 +1,46 @@
-import { describe, expect, it } from "vitest";
-import { pingDatabase } from "../src/db/client.js";
-import type { PrismaClient } from "../src/generated/prisma/client.js";
+import { describe, expect, it, vi } from "vitest";
+import { type PingPool, pingPool } from "../src/db/client.js";
 
-describe("pingDatabase", () => {
-  it("DBが無応答ならタイムアウトで失敗する", async () => {
-    const hanging = { $queryRaw: () => new Promise(() => {}) } as unknown as PrismaClient;
-    await expect(pingDatabase(hanging, 50)).rejects.toThrow("timed out");
+function fakePool(query: () => Promise<unknown>) {
+  const release = vi.fn();
+  const pool: PingPool = {
+    connect: async () => ({ query, release }) as never,
+  };
+  return { pool, release };
+}
+
+describe("pingPool", () => {
+  it("応答すれば接続をプールへ返す", async () => {
+    const { pool, release } = fakePool(async () => ({ rows: [{ "?column?": 1 }] }));
+    await expect(pingPool(pool, 1000)).resolves.toBeUndefined();
+    expect(release).toHaveBeenCalledWith();
   });
 
-  it("応答すれば成功する", async () => {
-    const ok = { $queryRaw: async () => [{ "?column?": 1 }] } as unknown as PrismaClient;
-    await expect(pingDatabase(ok, 1000)).resolves.toBeUndefined();
+  it("クエリが失敗したら接続を破棄する", async () => {
+    const { pool, release } = fakePool(async () => {
+      throw new Error("connection reset");
+    });
+    await expect(pingPool(pool, 50)).rejects.toThrow("connection reset");
+    expect(release).toHaveBeenCalledWith(true);
+  });
+
+  it("クエリが無応答なら期限切れで接続を破棄する", async () => {
+    const { pool, release } = fakePool(() => new Promise(() => {}));
+    await expect(pingPool(pool, 50)).rejects.toThrow("timed out");
+    expect(release).toHaveBeenCalledWith(true);
+  });
+
+  it("接続取得が滞留したら期限切れで失敗し、後から取れた接続は返す", async () => {
+    const release = vi.fn();
+    let resolveConnect: (client: never) => void = () => {};
+    const pool: PingPool = {
+      connect: () =>
+        new Promise((resolve) => {
+          resolveConnect = resolve;
+        }),
+    };
+    await expect(pingPool(pool, 50)).rejects.toThrow("timed out");
+    resolveConnect({ query: async () => ({}), release } as never);
+    await vi.waitFor(() => expect(release).toHaveBeenCalledWith());
   });
 });
