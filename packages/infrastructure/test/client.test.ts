@@ -59,4 +59,19 @@ describe("attachPoolErrorLogger", () => {
       "database pool error",
     );
   });
+
+  it("借りている接続の切断（client error）で落ちず、warnに残す", () => {
+    const pool = new EventEmitter();
+    const warn = vi.fn();
+    const logger = { info: vi.fn(), warn, error: vi.fn(), child: vi.fn() };
+    attachPoolErrorLogger(pool as never, logger as never);
+    const client = new EventEmitter();
+    pool.emit("connect", client);
+    // リスナーがなければ EventEmitter は error で例外を投げる（プロセス異常終了に相当）。
+    expect(() => client.emit("error", new Error("connection terminated"))).not.toThrow();
+    expect(warn).toHaveBeenCalledWith(
+      { err: "Error: connection terminated" },
+      "database client error",
+    );
+  });
 });

@@ -79,9 +79,18 @@ async function connectWithTimeout(
  * 待機中接続が切れると Pool は error イベントを出す。リスナーがないと
  * 未処理例外でプロセスが落ち、/healthz まで止まるため、生成直後に登録して
  * ログに残すだけにする。DB 復旧後はプールが新しい接続を張る。
+ *
+ * 借りている最中の接続が切れた場合は Pool ではなく Client 自体が error を出すため、
+ * connect のたびに接続ごとのリスナーも登録する。待機中の切断では両方が出るので、
+ * Client 側は warn に下げて二重の error ログにしない。
  */
 export function attachPoolErrorLogger(pool: Pick<Pool, "on">, logger: Logger): void {
   pool.on("error", (err) => {
     logger.error({ err: String(err) }, "database pool error");
+  });
+  pool.on("connect", (client) => {
+    client.on("error", (err) => {
+      logger.warn({ err: String(err) }, "database client error");
+    });
   });
 }
