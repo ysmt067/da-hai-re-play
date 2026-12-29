@@ -8,6 +8,20 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: da_hai
+          POSTGRES_PASSWORD: da_hai
+          POSTGRES_DB: da_hai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U da_hai -d da_hai"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://da_hai:da_hai@localhost:5432/da_hai
     steps:
@@ -21,3 +35,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - name: Smoke /readyz against real PostgreSQL (both apps)
+        run: |
+          node dist/apps/match-recorder/src/main.js &
+          recorder_pid=$!
+          node dist/apps/spectator/src/main.js &
+          spectator_pid=$!
+          trap 'kill $recorder_pid $spectator_pid 2>/dev/null || true' EXIT
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:3001/readyz
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:3002/readyz
+          curl --fail http://localhost:3001/healthz
+          curl --fail http://localhost:3002/healthz
