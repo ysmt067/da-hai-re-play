@@ -25,6 +25,18 @@ describe("spectator", () => {
     });
   });
 
+  it("不正な charset は500ではなく415", async () => {
+    const app = createApp({ ping: { ping: async () => {} }, logger });
+    await withServer(app, async (base) => {
+      const res = await fetch(`${base}/matches/current`, {
+        method: "POST",
+        headers: { "content-type": "application/json; charset=foo" },
+        body: "{}",
+      });
+      expect(res.status).toBe(415);
+    });
+  });
+
   it("必須環境変数が空なら起動失敗（loadConfig が例外）", () => {
     expect(() => loadConfig({ DATABASE_URL: "" })).toThrow();
   });

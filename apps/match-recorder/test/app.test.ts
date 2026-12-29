@@ -65,6 +65,32 @@ describe("match-recorder", () => {
     });
   });
 
+  it("Authorization の scheme は大文字小文字・複数空白を許容する", async () => {
+    const app = createApp({ verifier, ping: okPing, logger });
+    await withServer(app, async (base) => {
+      for (const authorization of ["bearer valid", "BEARER   valid"]) {
+        const res = await fetch(`${base}/matches/events`, {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization },
+          body: JSON.stringify({ matchId: "m1", type: "match-started", idempotencyKey: "k1" }),
+        });
+        expect(res.status).toBe(202);
+      }
+    });
+  });
+
+  it("不正な charset は500ではなく415", async () => {
+    const app = createApp({ verifier, ping: okPing, logger });
+    await withServer(app, async (base) => {
+      const res = await fetch(`${base}/matches/events`, {
+        method: "POST",
+        headers: { "content-type": "application/json; charset=foo", authorization: "Bearer valid" },
+        body: "{}",
+      });
+      expect(res.status).toBe(415);
+    });
+  });
+
   it("/healthz はDBなしでも200、/readyz はDB障害で503", async () => {
     const app = createApp({
       verifier,

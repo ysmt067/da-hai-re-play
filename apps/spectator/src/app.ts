@@ -43,6 +43,11 @@ export function createApp(deps: AppDeps) {
         .json({ error: { code: "invalid_json", message: "request body is not valid JSON" } });
       return;
     }
+    const status = e.status;
+    if (status !== undefined && status >= 400 && status <= 499) {
+      res.status(status).json({ error: { code: "client_error", message: "request is invalid" } });
+      return;
+    }
     deps.logger.error({ err: String(err) }, "unhandled error");
     res.status(500).json({ error: { code: "internal", message: "internal error" } });
   });

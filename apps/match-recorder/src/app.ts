@@ -29,7 +29,8 @@ export function createApp(deps: AppDeps) {
 
   app.post("/matches/events", async (req, res) => {
     const auth = req.header("authorization") ?? "";
-    const credential = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : "";
+    // scheme 名は大文字小文字を区別せず、区切りの空白は複数許容する（RFC 9110）。
+    const credential = /^Bearer[ \t]+(.+)$/i.exec(auth)?.[1]?.trim() ?? "";
     const principal = credential ? await deps.verifier.verify(credential) : null;
     if (!principal) {
       res.status(401).json({ error: { code: "unauthorized", message: "authentication required" } });
@@ -64,6 +65,11 @@ export function createApp(deps: AppDeps) {
       res
         .status(400)
         .json({ error: { code: "invalid_json", message: "request body is not valid JSON" } });
+      return;
+    }
+    const status = e.status;
+    if (status !== undefined && status >= 400 && status <= 499) {
+      res.status(status).json({ error: { code: "client_error", message: "request is invalid" } });
       return;
     }
     deps.logger.error({ err: String(err) }, "unhandled error");

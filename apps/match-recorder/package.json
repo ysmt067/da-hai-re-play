@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env --import tsx src/main.ts",
-    "start": "node dist/apps/match-recorder/src/main.js"
+    "start": "node ../../dist/apps/match-recorder/src/main.js"
   },
   "dependencies": {
     "@da-hai/application": "workspace:*",

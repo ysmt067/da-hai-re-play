@@ -14,6 +14,10 @@ const app = createApp({
   logger,
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, (err) => {
+  if (err) {
+    logger.error({ err: String(err), port: config.port }, "failed to listen");
+    process.exit(1);
+  }
   logger.info({ port: config.port }, "listening");
 });

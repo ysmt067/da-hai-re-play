@@ -39,6 +39,8 @@ const layers = [
   },
 ];
 const ownerOf = (abs) => layers.find((l) => abs.startsWith(`${join(root, l.dir)}/`));
+// workspace パッケージ名 -> layer 名。外部依存と誤判定しないよう先に対応付ける。
+const workspacePackages = new Map(layers.map((l) => [`@da-hai/${l.name}`, l.name]));
 const importRe =
   /(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+[\w*{}\s,]+\s*=\s*require\s*\(\s*|import\s+)["']([^"']+)["']/g;
 
@@ -72,6 +74,16 @@ for (const layer of layers) {
         const pkg = spec.startsWith("@")
           ? spec.split("/").slice(0, 2).join("/")
           : spec.split("/")[0];
+        const workspaceTarget = workspacePackages.get(pkg);
+        if (workspaceTarget !== undefined) {
+          if (workspaceTarget !== layer.name && !layer.allowedPackages.includes(workspaceTarget)) {
+            console.error(
+              `${relative(root, file)}: ${layer.name} -> ${workspaceTarget} は許可されていない (${spec})`,
+            );
+            failed = true;
+          }
+          continue;
+        }
         const testOnly = pkg === "vitest" && file.includes("/test/");
         if (!testOnly && layer.allowedExternal !== null && !layer.allowedExternal.includes(pkg)) {
           console.error(`${relative(root, file)}: ${layer.name} は外部依存 ${pkg} を持てない`);
