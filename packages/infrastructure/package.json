@@ -1,0 +1,26 @@
+{
+  "name": "@da-hai/infrastructure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "node --env-file-if-exists=../../.env -e \"if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set. Copy .env.example to .env at the repository root, or export DATABASE_URL.'); process.exit(1); }\" && prisma migrate dev"
+  },
+  "dependencies": {
+    "@da-hai/application": "workspace:*",
+    "@da-hai/domain": "workspace:*",
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
+    "pg": "catalog:",
+    "pino": "catalog:"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:",
+    "prisma": "catalog:"
+  }
+}

@@ -1,0 +1,43 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+
+catalog:
+  "@biomejs/biome": 2.6.12
+  "@prisma/adapter-pg": 7.10.1
+  "@prisma/client": 7.10.1
+  "@types/express": 5.0.6
+  "@types/node": 26.6.12
+  "@types/pg": 8.23.1
+  express: 5.3.0
+  orval: 8.57.0
+  pg: 8.23.1
+  pino: 10.4.0
+  prisma: 7.10.1
+  tsx: 4.23.16
+  typescript: 7.1.2
+  vitest: 5.1.2
+  zod: 4.6.7
+
+# orval 8.57.0 は公開直後で minimumReleaseAge に触れるため明示的に除外する
+minimumReleaseAgeExclude:
+  - "@orval/angular@8.57.0"
+  - "@orval/axios@8.57.0"
+  - "@orval/core@8.57.0"
+  - "@orval/effect@8.57.0"
+  - "@orval/fetch@8.57.0"
+  - "@orval/hono@8.57.0"
+  - "@orval/mcp@8.57.0"
+  - "@orval/mock@8.57.0"
+  - "@orval/pinia-colada@8.57.0"
+  - "@orval/query@8.57.0"
+  - "@orval/solid-start@8.57.0"
+  - "@orval/swr@8.57.0"
+  - "@orval/valibot@8.57.0"
+  - "@orval/zod@8.57.0"
+  - orval@8.57.0

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dahai-replay
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: dahai-replay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dahai-replay -d dahai-replay"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://dahai-replay:password@localhost:5432/dahai-replay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - name: Smoke /readyz against real PostgreSQL (both apps)
+        run: |
+          node dist/apps/match-recorder/src/main.js &
+          recorder_pid=$!
+          node dist/apps/spectator/src/main.js &
+          spectator_pid=$!
+          trap 'kill $recorder_pid $spectator_pid 2>/dev/null || true' EXIT
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:3001/readyz
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:3002/readyz
+          curl --fail http://localhost:3001/healthz
+          curl --fail http://localhost:3002/healthz
