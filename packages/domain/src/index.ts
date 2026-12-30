@@ -18,6 +18,13 @@ export type {
   TileDiscardedEvent,
   TileDrawnEvent,
 } from "./match/event.js";
+export type { RuleSet, RuleSetId } from "./match/ruleset.js";
+export {
+  M_LEAGUE_RULE_SET,
+  RULE_SETS,
+  SAIKOUISEN_RULE_SET,
+  SAIKYOSEN_RULE_SET,
+} from "./match/ruleset.js";
 export type { HandState, MatchState, PlayerState } from "./match/state.js";
 export type {
   ApplyMatchEvent,

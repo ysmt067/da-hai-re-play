@@ -1,4 +1,5 @@
 import type { MatchId, PlayerId, Tile } from "./event.js";
+import type { RuleSetId } from "./ruleset.js";
 
 export interface PlayerState {
   readonly playerId: PlayerId;
@@ -15,6 +16,7 @@ export interface HandState {
 
 export interface MatchState {
   readonly matchId: MatchId;
+  readonly ruleSetId: RuleSetId;
   readonly status: "in-progress" | "finished";
   readonly players: readonly PlayerState[];
   /** 局の進行中だけ存在する。 */

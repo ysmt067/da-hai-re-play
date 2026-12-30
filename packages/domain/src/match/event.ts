@@ -1,3 +1,5 @@
+import type { RuleSetId } from "./ruleset.js";
+
 export type MatchId = string;
 export type PlayerId = string;
 export type EventId = string;
@@ -12,10 +14,9 @@ interface MatchEventBase {
 
 export interface MatchStartedEvent extends MatchEventBase {
   readonly type: "match-started";
-  readonly players: readonly {
-    readonly playerId: PlayerId;
-    readonly score: number;
-  }[];
+  /** 対局で使うルールセット。初期点数はルールセットから導く。 */
+  readonly ruleSetId: RuleSetId;
+  readonly players: readonly PlayerId[];
 }
 
 export interface HandStartedEvent extends MatchEventBase {
