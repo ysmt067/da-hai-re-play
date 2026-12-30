@@ -18,9 +18,12 @@ export interface MatchState {
   readonly matchId: MatchId;
   readonly ruleSetId: RuleSetId;
   readonly status: "in-progress" | "finished";
-  readonly players: readonly PlayerState[];
+  /** 四麻のみ対応する。 */
+  readonly players: readonly [PlayerState, PlayerState, PlayerState, PlayerState];
   /** 局の進行中だけ存在する。 */
   readonly currentHand: HandState | null;
-  /** 供託の本数。 */
+  /** 本場数。1本場あたりの点数はルールセットで管理する。 */
+  readonly honba: number;
+  /** 供託の本数。1本あたりの点数と終局時の帰属はルールセットで管理する。 */
   readonly deposits: number;
 }

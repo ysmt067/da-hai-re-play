@@ -1,5 +1,5 @@
 /**
- * 麻雀ルールの切り替え単位。
+ * 四麻のみを対象とする麻雀ルールの切り替え単位。
  * Mリーグ・最高位戦・最強戦の差異をパラメータで表現する。
  * 最強戦は2026年からのWRC準拠版を基準とする。
  * 2025年以前の最強戦（25,000持ち・順位点10-30・オカあり）を
@@ -33,6 +33,12 @@ export interface RuleSet {
   readonly dealerTenpaiStop: boolean;
   /** ノーテン罰符（場に置く合計点）。 */
   readonly notenPenalty: number;
+  /** 1本場あたり和了点に加算する点数。 */
+  readonly honbaPoints: number;
+  /** リーチ供託1本あたりの点数。 */
+  readonly riichiDepositPoints: number;
+  /** 終局時に残った供託の帰属。excluded は計算から除外する。 */
+  readonly remainingDepositsAtMatchEnd: "top-player" | "excluded";
 }
 
 export const M_LEAGUE_RULE_SET: RuleSet = {
@@ -51,6 +57,9 @@ export const M_LEAGUE_RULE_SET: RuleSet = {
   dealerWinStop: false,
   dealerTenpaiStop: false,
   notenPenalty: 3000,
+  honbaPoints: 300,
+  riichiDepositPoints: 1000,
+  remainingDepositsAtMatchEnd: "top-player",
 };
 
 export const SAIKOUISEN_RULE_SET: RuleSet = {
@@ -69,6 +78,9 @@ export const SAIKOUISEN_RULE_SET: RuleSet = {
   dealerWinStop: false,
   dealerTenpaiStop: false,
   notenPenalty: 3000,
+  honbaPoints: 300,
+  riichiDepositPoints: 1000,
+  remainingDepositsAtMatchEnd: "excluded",
 };
 
 /** 最強戦2026年版（WRC準拠）を基準とする。 */
@@ -88,6 +100,9 @@ export const SAIKYOSEN_RULE_SET: RuleSet = {
   dealerWinStop: false,
   dealerTenpaiStop: false,
   notenPenalty: 3000,
+  honbaPoints: 300,
+  riichiDepositPoints: 1000,
+  remainingDepositsAtMatchEnd: "top-player",
 };
 
 export const RULE_SETS: Readonly<Record<RuleSetId, RuleSet>> = {

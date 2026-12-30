@@ -4,8 +4,12 @@ export type MatchId = string;
 export type PlayerId = string;
 export type EventId = string;
 
-/** 牌の表記は未定のため、現時点では不透明な文字列として扱う。 */
-export type Tile = string;
+/**
+ * 牌表記は m/p/s/z 記法。
+ * 数牌は 0m-9m / 0p-9p / 0s-9s（0 は赤牌）、字牌は 1z-7z。
+ */
+export type Tile =
+  `${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}${"m" | "p" | "s"}` | `${1 | 2 | 3 | 4 | 5 | 6 | 7}z`;
 
 interface MatchEventBase {
   readonly eventId: EventId;
@@ -16,7 +20,8 @@ export interface MatchStartedEvent extends MatchEventBase {
   readonly type: "match-started";
   /** 対局で使うルールセット。初期点数はルールセットから導く。 */
   readonly ruleSetId: RuleSetId;
-  readonly players: readonly PlayerId[];
+  /** 四麻のみ対応する。 */
+  readonly players: readonly [PlayerId, PlayerId, PlayerId, PlayerId];
 }
 
 export interface HandStartedEvent extends MatchEventBase {
