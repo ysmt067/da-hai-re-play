@@ -12,18 +12,18 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: da_hai
-          POSTGRES_PASSWORD: da_hai
-          POSTGRES_DB: da_hai
+          POSTGRES_USER: dahai-replay
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: dahai-replay
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U da_hai -d da_hai"
+          --health-cmd "pg_isready -U dahai-replay -d dahai-replay"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://da_hai:da_hai@localhost:5432/da_hai
+      DATABASE_URL: postgresql://dahai-replay:password@localhost:5432/dahai-replay
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

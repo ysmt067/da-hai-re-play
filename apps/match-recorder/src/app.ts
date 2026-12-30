@@ -29,8 +29,8 @@ export function createApp(deps: AppDeps) {
 
   app.post("/matches/events", async (req, res) => {
     const auth = req.header("authorization") ?? "";
-    // scheme 名は大文字小文字を区別せず、区切りの空白は複数許容する（RFC 9110）。
-    const credential = /^Bearer[ \t]+(.+)$/i.exec(auth)?.[1]?.trim() ?? "";
+    // "Bearer <token>" の厳密な形だけを受け付ける。
+    const credential = /^Bearer ([^ ]+)$/.exec(auth)?.[1] ?? "";
     const principal = credential ? await deps.verifier.verify(credential) : null;
     if (!principal) {
       res.status(401).json({ error: { code: "unauthorized", message: "authentication required" } });

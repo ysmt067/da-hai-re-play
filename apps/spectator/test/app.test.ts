@@ -11,33 +11,64 @@ const logger = {
     return this;
   },
 };
+const okPing = { ping: async () => {} };
+const downPing = {
+  ping: async () => {
+    throw new Error("down");
+  },
+};
 
 describe("spectator", () => {
-  it("/healthz と /matches/current が応答し、書き込みルートはない", async () => {
-    const app = createApp({ ping: { ping: async () => {} }, logger });
-    await withServer(app, async (base) => {
-      expect((await fetch(`${base}/healthz`)).status).toBe(200);
-      expect((await fetch(`${base}/readyz`)).status).toBe(200);
-      const current = await fetch(`${base}/matches/current`);
-      expect(current.status).toBe(200);
-      const write = await fetch(`${base}/matches/events`, { method: "POST" });
-      expect(write.status).toBe(404);
+  describe("起動", () => {
+    it("必須環境変数が設定されていないと起動に失敗する", () => {
+      expect(() => loadConfig({ DATABASE_URL: "" })).toThrow();
+      expect(() => loadConfig({})).toThrow();
+    });
+
+    it("必須環境変数が設定されていれば設定を返す", () => {
+      const config = loadConfig({ DATABASE_URL: "postgresql://example.invalid/db" });
+      expect(config.port).toBe(3002);
     });
   });
 
-  it("不正な charset は500ではなく415", async () => {
-    const app = createApp({ ping: { ping: async () => {} }, logger });
-    await withServer(app, async (base) => {
-      const res = await fetch(`${base}/matches/current`, {
-        method: "POST",
-        headers: { "content-type": "application/json; charset=foo" },
-        body: "{}",
+  describe("ヘルスチェック", () => {
+    it("DBとの疎通に成功した場合、/healthz は200、/readyz は200", async () => {
+      const app = createApp({ ping: okPing, logger });
+      await withServer(app, async (base) => {
+        expect((await fetch(`${base}/healthz`)).status).toBe(200);
+        expect((await fetch(`${base}/readyz`)).status).toBe(200);
       });
-      expect(res.status).toBe(415);
+    });
+
+    it("DBとの疎通に失敗した場合、/healthz は200、/readyz は503", async () => {
+      const app = createApp({ ping: downPing, logger });
+      await withServer(app, async (base) => {
+        expect((await fetch(`${base}/healthz`)).status).toBe(200);
+        expect((await fetch(`${base}/readyz`)).status).toBe(503);
+      });
     });
   });
 
-  it("必須環境変数が空なら起動失敗（loadConfig が例外）", () => {
-    expect(() => loadConfig({ DATABASE_URL: "" })).toThrow();
+  describe("現在状態", () => {
+    it("/matches/current が応答する", async () => {
+      const app = createApp({ ping: okPing, logger });
+      await withServer(app, async (base) => {
+        const current = await fetch(`${base}/matches/current`);
+        expect(current.status).toBe(200);
+        expect(await current.json()).toEqual({ status: "not_started" });
+      });
+    });
+
+    it("不正な charset は500ではなく415", async () => {
+      const app = createApp({ ping: okPing, logger });
+      await withServer(app, async (base) => {
+        const res = await fetch(`${base}/matches/current`, {
+          method: "POST",
+          headers: { "content-type": "application/json; charset=foo" },
+          body: "{}",
+        });
+        expect(res.status).toBe(415);
+      });
+    });
   });
 });

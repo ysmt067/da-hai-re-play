@@ -11,9 +11,9 @@ Ports & Adapters（ヘキサゴナルアーキテクチャ）を採用し、入�
 ```text
 apps/
   match-recorder/  対局記録者向け入口（書き込み。認証・認可必須）
-  spectator/       視聴者向け入口（読み取りのみ）
+  spectator/       視聴者向け入口
 packages/
-  contracts/       OpenAPI（契約の正本）と Orval 生成物
+  contracts/       入口ごとの OpenAPI（契約の正本）と Orval 生成物
   domain/          auth（Principal・認可・port）など。外部依存なし
   application/     ユースケースと port（Logger など）
   infrastructure/  DB（Prisma）と Firebase の実装

@@ -1,13 +1,22 @@
 import { defineConfig } from "orval";
 
 export default defineConfig({
-  api: {
-    input: "./openapi.yaml",
+  matchRecorder: {
+    input: "./openapi/match-recorder.yaml",
     output: {
       mode: "single",
-      target: "./src/generated/api.ts",
+      target: "./src/generated/match-recorder.ts",
       client: "zod",
-      clean: true,
+      clean: false,
+    },
+  },
+  spectator: {
+    input: "./openapi/spectator.yaml",
+    output: {
+      mode: "single",
+      target: "./src/generated/spectator.ts",
+      client: "zod",
+      clean: false,
     },
   },
 });

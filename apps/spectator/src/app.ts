@@ -6,7 +6,7 @@ export interface AppDeps {
   logger: Logger;
 }
 
-/** 視聴者向け入口。読み取りのみで、書き込みルートは持たない。 */
+/** 視聴者向け入口。 */
 export function createApp(deps: AppDeps) {
   const app = express();
   app.disable("x-powered-by");
@@ -25,7 +25,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.get("/matches/current", (_req, res) => {
-    // 公開用投影の本実装は投影設計の回で行う。
+    // TODO: 公開用投影の本実装は投影設計の回で行う。
     res.json({ status: "not_started" });
   });
 

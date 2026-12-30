@@ -3,7 +3,7 @@ import { Pool, type PoolClient } from "pg";
 import type { Logger } from "../../../application/src/index.js";
 import { PrismaClient } from "../generated/prisma/client.js";
 
-/** ping が使う最小限のプール面。テストで差し替えられるよう構造型にする。 */
+/** ping が接続プールに求める最小限の操作。テストで差し替えられるよう構造型にする。 */
 export interface PingPool {
   connect(): Promise<Pick<PoolClient, "query" | "release">>;
 }
