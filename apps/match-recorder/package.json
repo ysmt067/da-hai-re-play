@@ -12,8 +12,7 @@
     "@da-hai/contracts": "workspace:*",
     "@da-hai/domain": "workspace:*",
     "@da-hai/infrastructure": "workspace:*",
-    "express": "catalog:",
-    "zod": "catalog:"
+    "express": "catalog:"
   },
   "devDependencies": {
     "@types/express": "catalog:"

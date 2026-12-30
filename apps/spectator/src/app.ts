@@ -12,6 +12,7 @@ export function createApp(deps: AppDeps) {
   app.disable("x-powered-by");
   app.use(express.json({ limit: "100kb" }));
 
+  // TODO: ヘルスチェックはユーザーからのリクエストを拒否できる形が望ましい（現時点では未対応）。
   app.get("/healthz", (_req, res) => {
     res.json({ status: "ok" });
   });

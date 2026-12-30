@@ -9,12 +9,12 @@ export interface AppDeps {
   logger: Logger;
 }
 
-/** 対局記録者向け入口。書き込みは認証・認可を通った場合だけ受理する。 */
+/** 対局記録者向け入口。ヘルスチェック以外は認証・認可を通った場合だけ受理する。 */
 export function createApp(deps: AppDeps) {
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.json({ limit: "100kb" }));
 
+  // TODO: ヘルスチェックはユーザーからのリクエストを拒否できる形が望ましい（現時点では未対応）。
   app.get("/healthz", (_req, res) => {
     res.json({ status: "ok" });
   });
@@ -27,7 +27,8 @@ export function createApp(deps: AppDeps) {
     }
   });
 
-  app.post("/matches/events", async (req, res) => {
+  // ヘルスチェック以外はすべて認証・認可を通す。存在しないパスも含む。
+  app.use(async (req, res, next) => {
     const auth = req.header("authorization") ?? "";
     // "Bearer <token>" の厳密な形だけを受け付ける。
     const credential = /^Bearer ([^ ]+)$/.exec(auth)?.[1] ?? "";
@@ -42,6 +43,12 @@ export function createApp(deps: AppDeps) {
         .json({ error: { code: "forbidden", message: "match-recorder role required" } });
       return;
     }
+    next();
+  });
+
+  app.use(express.json({ limit: "100kb" }));
+
+  app.post("/matches/events", async (req, res) => {
     const body = AppendMatchEventBody.safeParse(req.body);
     if (!body.success) {
       res

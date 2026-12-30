@@ -79,6 +79,20 @@ describe("match-recorder", () => {
       });
     });
 
+    it("認証なしではヘルスチェック以外すべて401で弾かれる（存在しないパス含む）", async () => {
+      const app = createApp({ verifier, ping: okPing, logger });
+      await withServer(app, async (base) => {
+        expect((await fetch(`${base}/healthz`)).status).toBe(200);
+        expect((await fetch(`${base}/readyz`)).status).toBe(200);
+        expect((await fetch(`${base}/matches/current`)).status).toBe(401);
+        expect((await fetch(`${base}/no-such-path`)).status).toBe(401);
+        expect(
+          (await fetch(`${base}/no-such-path`, { headers: { authorization: "Bearer valid" } }))
+            .status,
+        ).toBe(404);
+      });
+    });
+
     it("対局記録者ロールがなければ403で弾かれる", async () => {
       const app = createApp({ verifier, ping: okPing, logger });
       await withServer(app, async (base) => {

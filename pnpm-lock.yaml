@@ -285,9 +285,6 @@ importers:
       express:
         specifier: 'catalog:'
         version: 5.3.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: 'catalog:'
@@ -310,9 +307,6 @@ importers:
       express:
         specifier: 'catalog:'
         version: 5.3.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: 'catalog:'

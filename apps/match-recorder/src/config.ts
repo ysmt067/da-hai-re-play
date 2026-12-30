@@ -1,8 +1,8 @@
-import { z } from "zod";
+import { validation } from "../../../packages/contracts/src/index.js";
 
-const configSchema = z.object({
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  MATCH_RECORDER_PORT: z.coerce.number().int().positive().default(3001),
+const configSchema = validation.object({
+  DATABASE_URL: validation.requiredString("DATABASE_URL is required"),
+  MATCH_RECORDER_PORT: validation.port(3001),
 });
 
 export interface Config {
