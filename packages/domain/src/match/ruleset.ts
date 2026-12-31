@@ -1,9 +1,9 @@
 /**
  * 四麻のみを対象とする麻雀ルールの切り替え単位。
  * Mリーグ・最高位戦・最強戦の差異をパラメータで表現する。
- * 最強戦は2026年からのWRC準拠版を基準とする。
- * 2025年以前の最強戦（25,000持ち・順位点10-30・オカあり）を
- * 別プリセットとして持つかは未定。
+ * 最強戦は2026年からのWRC準拠版を基準とし、2025年以前の最強戦
+ * （25,000持ち・順位点10-30・オカあり）は別プリセットとして持たない。
+ * 一部のプリセット値は公式規定での最終確認が未了（別issueで確認する）。
  */
 export type RuleSetId = "m-league" | "saikouisen" | "saikyosen";
 
@@ -39,6 +39,12 @@ export interface RuleSet {
   readonly riichiDepositPoints: number;
   /** 終局時に残った供託の帰属。excluded は計算から除外する。 */
   readonly remainingDepositsAtMatchEnd: "top-player" | "excluded";
+  /** 責任払い（パオ）の有無。公式規定での最終確認は未了。 */
+  readonly pao: boolean;
+  /** 数え役満の有無。公式規定での最終確認は未了。 */
+  readonly countedYakuman: boolean;
+  /** ダブロン（2人同時和了）の可否。公式規定での最終確認は未了。 */
+  readonly doubleRon: boolean;
 }
 
 export const M_LEAGUE_RULE_SET: RuleSet = {
@@ -60,6 +66,9 @@ export const M_LEAGUE_RULE_SET: RuleSet = {
   honbaPoints: 300,
   riichiDepositPoints: 1000,
   remainingDepositsAtMatchEnd: "top-player",
+  pao: true,
+  countedYakuman: true,
+  doubleRon: true,
 };
 
 export const SAIKOUISEN_RULE_SET: RuleSet = {
@@ -81,6 +90,9 @@ export const SAIKOUISEN_RULE_SET: RuleSet = {
   honbaPoints: 300,
   riichiDepositPoints: 1000,
   remainingDepositsAtMatchEnd: "excluded",
+  pao: false,
+  countedYakuman: false,
+  doubleRon: true,
 };
 
 /** 最強戦2026年版（WRC準拠）を基準とする。 */
@@ -103,6 +115,9 @@ export const SAIKYOSEN_RULE_SET: RuleSet = {
   honbaPoints: 300,
   riichiDepositPoints: 1000,
   remainingDepositsAtMatchEnd: "top-player",
+  pao: true,
+  countedYakuman: true,
+  doubleRon: false,
 };
 
 export const RULE_SETS: Readonly<Record<RuleSetId, RuleSet>> = {
