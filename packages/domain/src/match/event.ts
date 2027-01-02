@@ -1,8 +1,14 @@
 import type { RuleSetId } from "./ruleset.js";
 
-export type MatchId = string;
-export type PlayerId = string;
-export type EventId = string;
+declare const idBrand: unique symbol;
+
+/**
+ * IDは branded type とし、種類の取り違えを型で止める。
+ * 境界（API入口・DB読み出し）で string から変換する入口の置き場所は未定。
+ */
+export type MatchId = string & { readonly [idBrand]: "MatchId" };
+export type PlayerId = string & { readonly [idBrand]: "PlayerId" };
+export type EventId = string & { readonly [idBrand]: "EventId" };
 
 /**
  * 牌表記は m/p/s/z 記法。
@@ -58,23 +64,48 @@ export interface TileDiscardedEvent extends MatchEventBase {
   readonly tile: Tile;
 }
 
-export type MeldKind = "chi" | "pon" | "kan";
+/**
+ * 鳴き。種別ごとの判別共用体とし、種別と合わない形
+ * （チー／ポンに kanKind が付く、暗槓なのに相手がいる等）を型で閉じる。
+ * tiles に鳴いた牌を含むかどうか、加槓の fromPlayerId / calledTile に
+ * 何を入れるか（元のポンの相手か、加えた牌か）は未定。
+ */
+export type Meld =
+  | {
+      readonly kind: "chi" | "pon";
+      readonly tiles: readonly [Tile, Tile, Tile];
+      /** 鳴いた相手。 */
+      readonly fromPlayerId: PlayerId;
+      /** 相手から取った牌。 */
+      readonly calledTile: Tile;
+    }
+  | {
+      readonly kind: "kan";
+      /** 暗槓。相手から取らない。 */
+      readonly kanKind: "ankan";
+      readonly tiles: readonly [Tile, Tile, Tile, Tile];
+      readonly fromPlayerId: null;
+      readonly calledTile: null;
+    }
+  | {
+      readonly kind: "kan";
+      /** 明槓（大明槓）・加槓。 */
+      readonly kanKind: "minkan" | "kakan";
+      readonly tiles: readonly [Tile, Tile, Tile, Tile];
+      readonly fromPlayerId: PlayerId;
+      readonly calledTile: Tile;
+    };
+
+export type MeldKind = Meld["kind"];
 
 /** カンの種別。暗槓・明槓（大明槓）・加槓。 */
-export type KanKind = "ankan" | "minkan" | "kakan";
+export type KanKind = Extract<Meld, { kind: "kan" }>["kanKind"];
 
-export interface MeldDeclaredEvent extends MatchEventBase {
-  readonly type: "meld-declared";
-  readonly playerId: PlayerId;
-  readonly kind: MeldKind;
-  /** kind が kan のときだけ持つ。 */
-  readonly kanKind?: KanKind;
-  readonly tiles: readonly Tile[];
-  /** 鳴いた相手。暗槓では null。 */
-  readonly fromPlayerId: PlayerId | null;
-  /** 相手から取った牌。暗槓では null。 */
-  readonly calledTile: Tile | null;
-}
+export type MeldDeclaredEvent = MatchEventBase &
+  Meld & {
+    readonly type: "meld-declared";
+    readonly playerId: PlayerId;
+  };
 
 export interface RiichiDeclaredEvent extends MatchEventBase {
   readonly type: "riichi-declared";
@@ -98,7 +129,7 @@ export interface HandWin {
  * ダブロンの可否はルールセットで管理し、和了者は複数持てる形にする。
  */
 export type HandResult =
-  | { readonly kind: "win"; readonly wins: readonly HandWin[] }
+  | { readonly kind: "win"; readonly wins: readonly [HandWin, ...HandWin[]] }
   | { readonly kind: "draw"; readonly tenpaiPlayerIds: readonly PlayerId[] };
 
 export interface HandEndedEvent extends MatchEventBase {

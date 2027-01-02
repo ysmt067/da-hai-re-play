@@ -16,6 +16,7 @@ export type {
   MatchEventType,
   MatchId,
   MatchStartedEvent,
+  Meld,
   MeldDeclaredEvent,
   MeldKind,
   PlayerId,
